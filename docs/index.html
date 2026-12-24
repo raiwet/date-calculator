@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<!--
+	Date Calculator: raiwet.ca/date-calculator/
+	Days between two dates, a date plus or minus some time, and a countdown.
+
+	Everything happens on your device. Only the countdown is saved, in this browser, and
+	the Content-Security-Policy below stops the page from making data requests.
+
+	The counting is in days.js. The page is in app.js.
+-->
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; worker-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>Date Calculator</title>
+		<meta name="description" content="Days between dates, a date plus or minus some time, and a countdown.">
+		<!-- How the link looks when shared (Teams, Outlook, Messages, LinkedIn…) -->
+		<meta property="og:type" content="website">
+		<meta property="og:site_name" content="Michael Raiwet">
+		<meta property="og:locale" content="en_CA">
+		<meta property="og:url" content="https://raiwet.ca/date-calculator/">
+		<meta property="og:title" content="Date Calculator">
+		<meta property="og:description" content="Days between dates, a date plus or minus some time, and a countdown.">
+		<meta property="og:image" content="https://raiwet.ca/date-calculator/assets/png/share.png">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="Date Calculator icon">
+		<meta name="twitter:card" content="summary_large_image">
+
+		<link rel="icon" type="image/png" sizes="192x192" href="assets/png/icon.png">  <!-- home screens need a PNG -->
+		<link rel="icon" type="image/svg+xml" href="assets/svg/icon.svg">
+		<link rel="apple-touch-icon" href="assets/png/icon.png">
+		<link rel="manifest" href="manifest.webmanifest">  <!-- installable as an app -->
+		<meta name="theme-color" content="#0369a1">
+		<link rel="stylesheet" href="/projects/assets/css/2026-12-23/scroll.css">
+		<link rel="stylesheet" href="/projects/assets/css/2026-12-23/tool.css">
+		<link rel="stylesheet" href="/projects/assets/css/2026-12-23/popup.css">
+		<script defer src="/projects/assets/js/2026-12-23/popup.js"></script>  <!-- the Guide pop-up -->
+		<link rel="stylesheet" href="assets/css/style.css">
+		<script src="/projects/assets/js/2026-12-23/store.js"></script>  <!-- a second copy of what's saved on this device -->
+		<script src="/projects/assets/js/2026-12-23/look.js"></script>  <!-- the site's look, when opened from raiwet.ca -->
+		<script src="/projects/assets/js/2026-12-23/remember.js"></script>  <!-- after a refresh: the same tab, and the same place on the page -->
+		<script src="/projects/assets/js/2026-12-23/guide.js" defer></script>  <!-- the Guide: contents on the left, topics on the right -->
+		<script src="/projects/assets/js/2026-12-23/install.js" defer></script>  <!-- works offline, and can be installed -->
+	</head>
+	<body>
+		<nav class="nav" id="site-nav" data-logo></nav>
+
+		<main class="tool">
+			<img class="logo" src="assets/svg/icon.svg" alt="">
+			<h1>Date Calculator</h1>
+
+			<div class="choices views" role="radiogroup" aria-label="What to work out">
+				<label><input type="radio" name="view" value="between" checked><span>Between</span></label>
+				<label><input type="radio" name="view" value="add"><span>Plus / minus</span></label>
+				<label><input type="radio" name="view" value="countdown"><span>Countdown</span></label>
+			</div>
+
+			<section class="view" id="view-between" aria-label="Days between two dates">
+				<div class="view-form">
+					<div class="pair">
+						<div><label for="from">From</label><input type="date" id="from"></div>
+						<div><label for="to">To</label><input type="date" id="to"></div>
+					</div>
+					<label class="check"><input type="checkbox" id="weekdays-only">Weekdays only</label>
+					<label class="check"><input type="checkbox" id="count-first">Count the first day too</label>
+				</div>
+				<div>
+					<div id="between-result" aria-live="polite" hidden>
+						<p class="answer" id="between-main"></p>
+						<p class="answer-note muted" id="between-dates"></p>
+						<dl class="stats">
+							<div><dt id="between-other-label">Weekdays</dt><dd id="between-other"></dd></div>
+							<div><dt>In weeks</dt><dd id="between-weeks"></dd></div>
+							<div><dt>In months</dt><dd id="between-months"></dd></div>
+						</dl>
+					</div>
+					<p class="status" id="between-status" role="status"></p>
+				</div>
+			</section>
+
+			<section class="view" id="view-add" aria-label="A date plus or minus some time" hidden>
+				<div class="view-form">
+					<div><label for="start">Start from</label><input type="date" id="start"></div>
+					<div class="choices" role="radiogroup" aria-label="Plus or minus">
+						<label><input type="radio" name="direction" value="after" checked><span>Plus</span></label>
+						<label><input type="radio" name="direction" value="before"><span>Minus</span></label>
+					</div>
+					<div><label for="amount">How many</label><input type="text" id="amount" inputmode="numeric" autocomplete="off" placeholder="90"></div>
+					<div class="choices" role="radiogroup" aria-label="Days, weeks or months">
+						<label><input type="radio" name="unit" value="days" checked><span>Days</span></label>
+						<label><input type="radio" name="unit" value="weeks"><span>Weeks</span></label>
+						<label><input type="radio" name="unit" value="months"><span>Months</span></label>
+					</div>
+				</div>
+				<div>
+					<div id="added-result" aria-live="polite" hidden>
+						<div class="answer-row"><p class="answer" id="added-date"></p><button type="button" id="added-copy">Copy</button></div>
+						<p class="answer-note" id="added-weekday"></p>
+						<p class="answer-note muted" id="added-note"></p>
+					</div>
+					<p class="status" id="added-status" role="status"></p>
+				</div>
+			</section>
+
+			<section class="view" id="view-countdown" aria-label="Countdown to a date" hidden>
+				<div class="view-form">
+					<div><label for="target">Count down to</label><input type="date" id="target"></div>
+					<div><label for="target-name">What it's for (optional)</label><input type="text" id="target-name" autocomplete="off" maxlength="80" placeholder="Holidays"></div>
+				</div>
+				<div>
+					<div id="countdown-result" aria-live="polite" hidden>
+						<h2 id="countdown-name"></h2>
+						<p class="answer" id="countdown-main"></p>
+						<p class="answer-note muted" id="countdown-date"></p>
+						<dl class="stats" id="countdown-more">
+							<div><dt>Weekdays</dt><dd id="countdown-weekdays"></dd></div>
+							<div><dt>In weeks</dt><dd id="countdown-weeks"></dd></div>
+							<div><dt>In months</dt><dd id="countdown-months"></dd></div>
+						</dl>
+					</div>
+					<p class="status" id="countdown-status" role="status"></p>
+				</div>
+			</section>
+
+			<div class="foot">
+				<button type="button" id="open-guide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span>Guide</span></button>
+			</div>
+			<dialog id="guide" aria-labelledby="guide-title">
+				<div class="dialog-head"><h2 id="guide-title">Guide</h2><button type="button" data-close>Done</button></div>
+				<div class="dialog-body">
+					<section class="part">
+						<h3>Days between dates</h3>
+						<p>The first day isn't counted, so Monday to Friday of the same week is 4 days. Tick <b>Count the first day too</b> to make it 5, which suits a hitch or a holiday where you want both ends.</p>
+						<p><b>Weekdays only</b> counts Monday to Friday. Statutory holidays still count as weekdays.</p>
+					</section>
+					<section class="part">
+						<h3>Plus or minus</h3>
+						<p>A month later is the same day of the next month. If that month is too short, you get its last day: a month after 2027-01-31 is 2027-02-28.</p>
+					</section>
+					<section class="part">
+						<h3>Countdown</h3>
+						<p>It counts from today and is kept for next time. Clear the date and the name to remove it. For a date that's passed, it shows how long ago it was.</p>
+					</section>
+					<section class="part">
+						<h3>Privacy</h3>
+						<p>Everything happens on your device. Only the countdown is saved, in this browser. Nothing is sent anywhere.</p>
+					</section>
+				</div>
+			</dialog>
+		</main>
+		<script src="/projects/assets/js/2026-12-23/dates.js"></script>  <!-- dates as yyyy-mm-dd, with a calendar -->
+		<script src="assets/js/days.js"></script>
+		<script src="assets/js/app.js"></script>
+	</body>
+</html>

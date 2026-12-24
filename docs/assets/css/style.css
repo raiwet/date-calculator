@@ -1,0 +1,26 @@
+/* The tool's own colours. look.js swaps in the site's when you come from raiwet.ca. */
+@layer tool {  /* after the shared layers, before states (see tool.css) */
+
+:where(html) { --brand: #0369a1; }
+@media (prefers-color-scheme: dark) { :where(html) { --brand: #5cc2f5; } }
+
+.views { margin: 0 0 1.4rem; }
+.tool .views span { padding: 0 0.2rem; white-space: nowrap; }  /* "Plus / minus" on one line, even on a small phone */
+.view-form > * + * { margin-top: 1rem; }
+.tool .answer { margin: 0; font-size: 2rem; font-weight: 700; line-height: 1.2; }
+.answer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+.answer-note { margin: 0.4rem 0 0; }
+.answer-note:empty { display: none; }
+/* The same span another way: a row each, its name on the left */
+.stats { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.stats div { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.6rem 1rem; }
+.stats dt { flex: none; }
+.stats dd { text-align: right; font-size: 1rem; }
+
+/* On a computer: what you pick on the left, the answer beside it */
+@media (min-width: 960px) {
+	.view:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.5rem; align-items: start; }
+	.tool .view > * + * { margin-top: 0; }
+}
+
+}
