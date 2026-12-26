@@ -4,6 +4,13 @@ Days between two dates (every day or weekdays only), a date plus or minus some d
 
 Live at **[raiwet.ca/date-calculator](https://raiwet.ca/date-calculator/)**, served by GitHub Pages from `docs/`.
 
+## Before relying on it
+
+- **Statutory holidays count as weekdays.** It doesn't know any holidays.
+- **The first day isn't counted** unless "Count the first day too" is ticked. For a deadline, check how the rule in question counts.
+- **A month later is the same day of the next month,** or its last day if it's too short, so adding a month and then taking it off doesn't always get you back.
+- **The countdown is kept only in this browser.**
+
 ## Files
 
 | File | What it is |
